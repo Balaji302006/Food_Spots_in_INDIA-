@@ -1,0 +1,4 @@
+flask==2.3.3
+pymongo==4.3.3
+flask-mysqldb==1.0.1
+mysql-connector-python==9.6.0

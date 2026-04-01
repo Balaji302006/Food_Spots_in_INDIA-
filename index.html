@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eatzy – Food Spots of India</title>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           CSS STYLES
+           ========================================= */
+        :root {
+            --primary: #ff4b2b;
+            --secondary: #ff416c;
+            --dark: #121212;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --gold: #ffd700;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--light); overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* NAVBAR */
+        nav {
+            background: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 8%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo { font-size: 28px; font-weight: 800; color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .nav-links { display: flex; list-style: none; gap: 25px; align-items: center; }
+        .nav-links li { position: relative; }
+        .nav-links a { text-decoration: none; color: var(--dark); font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Dropdown Menus */
+        .drop-menu { 
+            display: none; position: absolute; top: 100%; left: 0; background: white; 
+            min-width: 170px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); border-radius: 8px; padding: 10px 0; 
+        }
+        .dropdown:hover .drop-menu { display: block; }
+        .drop-menu a { display: block; padding: 10px 20px; font-size: 14px; font-weight: 400; }
+
+        /* PAGE SYSTEM */
+        .page { display: none; min-height: 90vh; animation: fadeIn 0.5s ease-out; }
+        .active-page { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* HOME PAGE */
+        #home-page {
+            height: 90vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1500&q=80');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white;
+        }
+        #home-page h1 { font-size: clamp(50px, 10vw, 100px); font-weight: 800; margin-bottom: 10px; }
+        #home-page p { font-size: clamp(16px, 3vw, 24px); margin-bottom: 30px; max-width: 800px; padding: 0 20px;}
+        
+        .btn-main { 
+            padding: 18px 50px; background: var(--primary); color: white; border: none; 
+            border-radius: 50px; font-size: 20px; font-weight: 600; cursor: pointer; transition: 0.3s;
+            text-decoration: none;
+        }
+        .btn-main:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(255, 75, 43, 0.4); background: var(--secondary); }
+
+        /* EXPLORE PAGE */
+        #explore-page { padding: 60px 8%; }
+        .search-section { text-align: center; margin-bottom: 50px; }
+        .search-box { 
+            max-width: 700px; margin: 30px auto; display: flex; gap: 10px; 
+            background: white; padding: 10px; border-radius: 60px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .search-box input { flex: 1; border: none; outline: none; padding: 10px 25px; font-size: 18px; }
+        .search-box button { background: var(--primary); color: white; border: none; padding: 10px 35px; border-radius: 50px; cursor: pointer; font-weight: 600; }
+
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; }
+        .featured-food { margin-bottom: 40px; }
+        .featured-food h2 { font-size: 32px; color: #333; }
+        .food-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.05); transition: 0.3s; border: 1px solid #eee;}
+        .food-card:hover { transform: translateY(-10px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .food-card img { width: 100%; height: 230px; object-fit: cover; }
+        .food-card-content { padding: 20px; }
+        .food-card-content h3 { color: var(--primary); font-size: 22px; margin-bottom: 5px; }
+        .food-card-content p { font-size: 14px; color: #555; line-height: 1.6; }
+        .location-tag { font-size: 12px; font-weight: bold; text-transform: uppercase; color: #999; margin-bottom: 5px; display: block;}
+
+        .map-box { margin-top: 50px; border-radius: 25px; overflow: hidden; height: 450px; display: none; border: 8px solid white; box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+
+        /* MEMBERSHIP PAGE */
+        #membership-page { padding: 80px 8%; text-align: center; }
+        .membership-container { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 50px; }
+        .m-card { 
+            background: white; padding: 50px 30px; border-radius: 25px; width: 320px; text-align: center; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); border: 1px solid #eee; transition: 0.3s;
+        }
+        .m-card.gold { border: 2.5px solid var(--gold); transform: scale(1.05); background: #fffef0; }
+        .m-card h2 { font-size: 30px; margin-bottom: 10px; }
+        .m-card .price { font-size: 40px; font-weight: 800; color: var(--primary); margin-bottom: 25px; }
+        .m-card ul { list-style: none; text-align: left; margin-bottom: 30px; min-height: 150px;}
+        .m-card li { margin-bottom: 15px; font-size: 15px; display: flex; align-items: center; gap: 10px;}
+        .m-card li i { color: #2ecc71; }
+
+        /* LOGIN & CORN BLAST OVERLAY */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: white; z-index: 2000; display: none; justify-content: center; align-items: center; 
+        }
+        .login-form { width: 400px; text-align: center; padding: 40px; background: white; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+        .login-form h2 { margin-bottom: 20px; color: var(--primary); font-size: 28px;}
+        .login-form input { width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #ddd; border-radius: 10px; outline: none; font-size: 16px; }
+
+        /* Popcorn Animation Classes */
+        .animation-zone { display: none; text-align: center; position: relative; width: 100%; height: 100%; overflow: hidden;}
+        .corn-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .corn-icon { font-size: 120px; display: block; }
+        .shake { animation: shakeCorn 0.5s infinite; }
+        
+        @keyframes shakeCorn {
+            0% { transform: rotate(0deg); } 25% { transform: rotate(10deg); } 75% { transform: rotate(-10deg); } 100% { transform: rotate(0deg); }
+        }
+
+        .pop-particle { 
+            position: absolute; font-size: 40px; 
+            animation: explodePop 1.5s forwards cubic-bezier(0.17, 0.67, 0.83, 0.67); 
+            top: 50%; left: 50%;
+        }
+        @keyframes explodePop {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(1.8); opacity: 0; }
+        }
+
+        /* FOOTER */
+        footer { background: var(--dark); color: white; padding: 60px 8% 30px; margin-top: 50px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; }
+        .footer-grid h3 { color: var(--primary); margin-bottom: 20px; }
+        .footer-grid p { opacity: 0.8; font-size: 14px; margin-bottom: 10px; }
+        .footer-bottom { border-top: 1px solid #333; padding-top: 20px; margin-top: 40px; text-align: center; font-size: 14px; opacity: 0.6; }
+
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo" onclick="navigateTo('home')">Eatzy 👨‍🍳</div>
+        <ul class="nav-links">
+            <li class="dropdown">
+                <a onclick="navigateTo('home')">Home <i class="fas fa-chevron-down"></i></a>
+                <div class="drop-menu">
+                    <a href="#">Overview</a>
+                    <a href="#">Highlights</a>
+                </div>
+            </li>
+            <li class="dropdown">
+                <a>About <i class="fas fa-chevron-down"></i></a>
+                <div class="drop-menu">
+                    <a href="#">Our Story</a>
+                    <a href="#">Mission</a>
+                </div>
+            </li>
+            <li><a onclick="navigateTo('explore')">Explore</a></li>
+            <li><a onclick="navigateTo('membership')">Membership</a></li>
+            <li><a onclick="openLogin()" style="background:var(--primary); color:white; padding:10px 25px; border-radius:30px;">Join Us</a></li>
+        </ul>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page active-page">
+        <section id="home-page">
+            <h1>Eatzy</h1>
+            <p>"From Local Streets to Global Hearts. Discover the Taste of India."</p>
+            <button class="btn-main" onclick="navigateTo('explore')">Explore Us</button>
+        </section>
+    </div>
+
+    <!-- EXPLORE PAGE -->
+    <div id="explore" class="page">
+        <section id="explore-page">
+            <div class="search-section">
+                <h2 style="font-size: 40px;">Find Food Spots in India</h2>
+                <p>Search for a city like 'Hyderabad', 'Delhi', or 'Mumbai'</p>
+                <div class="search-box">
+                    <input type="text" id="cityInput" placeholder="Enter location here...">
+                    <button onclick="performSearch()">Search</button>
+                </div>
+            </div>
+
+            <div class="featured-food">
+                <h2 style="margin-bottom: 20px;">Featured Food Items</h2>
+                <div class="results-grid">
+                    <div class="food-card">
+                        <img src="https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=800" alt="Hyderabadi Dum Biryani">
+                        <div class="food-card-content">
+                            <span class="location-tag">Hyderabad, Telangana</span>
+                            <h3>Hyderabadi Dum Biryani</h3>
+                            <p>The king of all biryanis, made with slow-cooked basmati rice and tender meat.</p>
+                        </div>
+                    </div>
+                    <div class="food-card">
+                        <img src="https://images.unsplash.com/photo-1571935441005-467406606091?w=800" alt="Irani Chai & Osmania Biscuits">
+                        <div class="food-card-content">
+                            <span class="location-tag">Hyderabad, Telangana</span>
+                            <h3>Irani Chai & Osmania Biscuits</h3>
+                            <p>Creamy Irani tea served with salty, melt-in-the-mouth Osmania biscuits.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-grid" id="foodContainer">
+                <!-- Data filled by Javascript -->
+            </div>
+
+            <div class="map-box" id="mapSection">
+                <iframe id="mapFrame" width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy"></iframe>
+            </div>
+        </section>
+    </div>
+
+    <!-- MEMBERSHIP PAGE -->
+    <div id="membership" class="page">
+        <section id="membership-page">
+            <h2 style="font-size: 45px;">Eatzy Membership</h2>
+            <p>Unlock premium access to the best food guides in India.</p>
+            
+            <div class="membership-container">
+                <div class="m-card">
+                    <h2>Basic</h2>
+                    <div class="price">Free</div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> View 10 Famous Spots</li>
+                        <li><i class="fas fa-check"></i> Basic Descriptions</li>
+                        <li><i class="fas fa-times" style="color:red"></i> No Maps Access</li>
+                    </ul>
+                    <button class="btn-main" style="width:100%; font-size: 16px;">Select Basic</button>
+                </div>
+                
+                <div class="m-card gold">
+                    <h3 style="color:var(--gold); font-size: 12px; margin-bottom: 5px;">MOST POPULAR</h3>
+                    <h2>Gold</h2>
+                    <div class="price">₹499<span>/yr</span></div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Unlimited Search</li>
+                        <li><i class="fas fa-check"></i> Real-time Google Maps</li>
+                        <li><i class="fas fa-check"></i> 20% Partner Discounts</li>
+                        <li><i class="fas fa-check"></i> Exclusive Food Vlogs</li>
+                    </ul>
+                    <button class="btn-main" style="width:100%; font-size: 16px; background:var(--gold); color:black;">Become Gold</button>
+                </div>
+
+                <div class="m-card">
+                    <h2>Premium</h2>
+                    <div class="price">₹299<span>/yr</span></div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Unlimited Search</li>
+                        <li><i class="fas fa-check"></i> Basic Maps</li>
+                        <li><i class="fas fa-check"></i> 10% Partner Discounts</li>
+                    </ul>
+                    <button class="btn-main" style="width:100%; font-size: 16px;">Go Premium</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- OVERLAY: LOGIN & ANIMATION -->
+    <div class="modal-overlay" id="loginOverlay">
+        <div class="login-form" id="loginBox">
+            <h2>Join the Family</h2>
+            <input type="text" id="uName" placeholder="Full Name">
+            <input type="email" placeholder="Email Address">
+            <input type="tel" placeholder="Phone Number">
+            <button class="btn-main" style="width:100%; margin-top:20px;" onclick="runCornBlast()">Login</button>
+            <p onclick="closeLogin()" style="margin-top:20px; color:red; cursor:pointer; font-weight:600;">Cancel</p>
+        </div>
+
+        <div class="animation-zone" id="animationZone">
+            <div class="corn-container" id="cornStage">
+                <span class="corn-icon" id="mainCorn">🌽</span>
+                <h2 id="animStatus" style="margin-top:20px; color: #333;">Heating up...</h2>
+            </div>
+            <h1 id="successMsg" style="position:absolute; top:70%; left:50%; transform:translateX(-50%); display:none; color:var(--primary);">Successfully Logged In! 🎉</h1>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h3>Eatzy India</h3>
+                <p>Discovering the hidden flavors of India, from bustling streets to fine dining.</p>
+            </div>
+            <div>
+                <h3>Contact Info</h3>
+                <p><i class="fas fa-envelope"></i> hello@eatzy.in</p>
+                <p><i class="fas fa-phone"></i> +91 99887 76655</p>
+                <p><i class="fas fa-map-marker-alt"></i> Hitech City, Hyderabad, 500081</p>
+            </div>
+            <div>
+                <h3>Follow Us</h3>
+                <div style="display:flex; gap:15px; font-size: 20px; margin-top:10px;">
+                    <i class="fab fa-instagram" style="cursor:pointer"></i>
+                    <i class="fab fa-facebook" style="cursor:pointer"></i>
+                    <i class="fab fa-twitter" style="cursor:pointer"></i>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2024 Eatzy – Food Spots of India. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- =========================================
+         JAVASCRIPT LOGIC
+         ========================================= -->
+    <script>
+        // DATA: Massive Dataset (40+ items)
+        const foodDatabase = [
+            // HYDERABAD
+            { city: "Hyderabad", state: "Telangana", dish: "Hyderabadi Dum Biryani", desc: "The king of all biryanis, made with slow-cooked basmati rice and tender meat.", img: "https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=500" },
+            { city: "Hyderabad", state: "Telangana", dish: "Mutton Haleem", desc: "A rich, savory stew made of meat, lentils, and wheat, popular during Ramadan.", img: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=500" },
+            { city: "Hyderabad", state: "Telangana", dish: "Irani Chai & Osmania Biscuits", desc: "Creamy Irani tea served with salty, melt-in-the-mouth Osmania biscuits.", img: "https://images.unsplash.com/photo-1571935441005-467406606091?w=500" },
+            { city: "Hyderabad", state: "Telangana", dish: "Double Ka Meetha", desc: "A bread pudding dessert flavored with saffron, cardamom, and dry fruits.", img: "https://images.unsplash.com/photo-1589118949245-7d38baf380d6?w=500" },
+            { city: "Hyderabad", state: "Telangana", dish: "Pathar Ka Gosht", desc: "Lamb meat seared on a hot granite stone for a unique smoky flavor.", img: "https://img.freepik.com/premium-photo/mutton-kebabs-served-plate-wooden-background-india_466689-14220.jpg?w=500" },
+
+            // DELHI
+            { city: "Delhi", state: "Delhi", dish: "Chole Bhature", desc: "Fluffy fried bread served with spicy, tangy chickpea curry.", img: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500" },
+            { city: "Delhi", state: "Delhi", dish: "Butter Chicken", desc: "Iconic creamy tomato-based chicken curry originating from Moti Mahal.", img: "https://images.unsplash.com/photo-1603894584134-f1c917846513?w=500" },
+            { city: "Delhi", state: "Delhi", dish: "Parathas of Chandni Chowk", desc: "Dozens of varieties of stuffed parathas served with pickles and curd.", img: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=500" },
+            { city: "Delhi", state: "Delhi", dish: "Aloo Tikki Chaat", desc: "Crispy potato patties topped with sweet and spicy chutneys and yogurt.", img: "https://img.freepik.com/free-photo/delicious-indian-food-tray_23-2148723524.jpg?w=500" },
+
+            // MUMBAI
+            { city: "Mumbai", state: "Maharashtra", dish: "Vada Pav", desc: "The legendary Indian street burger—spicy potato patty inside a bun.", img: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=500" },
+            { city: "Mumbai", state: "Maharashtra", dish: "Pav Bhaji", desc: "Mashed vegetable curry loaded with butter, served with soft toasted rolls.", img: "https://images.unsplash.com/photo-1601050633729-195085873996?w=500" },
+            { city: "Mumbai", state: "Maharashtra", dish: "Misal Pav", desc: "A spicy sprouts curry topped with farsan and served with bread.", img: "https://images.unsplash.com/photo-1633383718081-22ac93e3dbf1?w=500" },
+            { city: "Mumbai", state: "Maharashtra", dish: "Bhel Puri", desc: "A light snack made of puffed rice, vegetables, and tangy tamarind sauce.", img: "https://img.freepik.com/free-photo/bhel-puri-snack-served-plate_466689-74125.jpg?w=500" },
+
+            // KOLKATA
+            { city: "Kolkata", state: "West Bengal", dish: "Kolkata Kathi Roll", desc: "Skewer-roasted kebabs wrapped in paratha bread—the original wrap.", img: "https://images.unsplash.com/photo-1626777553732-48995ab3d501?w=500" },
+            { city: "Kolkata", state: "West Bengal", dish: "Roshogolla", desc: "Soft, spongy white balls of chhena soaked in light sugar syrup.", img: "https://images.unsplash.com/photo-1590005354167-6da97870c757?w=500" },
+            { city: "Kolkata", state: "West Bengal", dish: "Sondesh", desc: "Delicate Bengali sweet made from fresh paneer and jaggery.", img: "https://img.freepik.com/free-photo/popular-indian-sweet-sandesh-plate_466689-72535.jpg?w=500" },
+
+            // AMRITSAR
+            { city: "Amritsar", state: "Punjab", dish: "Amritsari Kulcha", desc: "Stuffed tandoori flatbread dripping with butter, served with spicy chole.", img: "https://images.unsplash.com/photo-1601050633729-195085873996?w=500" },
+            { city: "Amritsar", state: "Punjab", dish: "Dal Makhani", desc: "Slow-cooked black lentils and kidney beans with an abundance of cream.", img: "https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=500" },
+
+            // CHENNAI
+            { city: "Chennai", state: "Tamil Nadu", dish: "Masala Dosa", desc: "Thin, crispy rice crepes stuffed with tempered mashed potatoes.", img: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=500" },
+            { city: "Chennai", state: "Tamil Nadu", dish: "Idli Sambar", desc: "Steamed fermented rice cakes served with hot lentil soup and chutney.", img: "https://img.freepik.com/free-photo/delicious-idli-sambhar-breakfast_23-2148723525.jpg?w=500" },
+
+            // LUCKNOW
+            { city: "Lucknow", state: "Uttar Pradesh", dish: "Galouti Kebab", desc: "Minced meat kebabs that melt in your mouth, made with over 100 spices.", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500" },
+            { city: "Lucknow", state: "Uttar Pradesh", dish: "Lucknowi Biryani", desc: "A lighter, fragrant biryani cooked in 'Dum' style with subtle spices.", img: "https://img.freepik.com/premium-photo/biryani-chicken-rice_466689-13833.jpg?w=500" },
+
+            // ADDITIONAL FOOD ITEMS
+            { city: "Jaipur", state: "Rajasthan", dish: "Dal Baati Churma", desc: "Traditional Rajasthani meal with baked dumplings, lentil curry, and sweet crumble.", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=500" },
+            { city: "Goa", state: "Goa", dish: "Prawn Curry", desc: "Spicy and tangy coconut-based curry with fresh prawns, a Goan coastal delicacy.", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=500" }
+        ];
+
+        // Adding more dummy data to reach 45 items
+        for(let i=1; i<=25; i++) {
+            foodDatabase.push({
+                city: "Famous Place " + i,
+                state: "India",
+                dish: "Regional Specialty " + i,
+                desc: "Explore the authentic and rich taste of local Indian cuisine in this beautiful city.",
+                img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500"
+            });
+        }
+
+        // Navigation Logic
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+            window.scrollTo(0,0);
+            
+            // If going to Explore, show default items
+            if(pageId === 'explore') {
+                displayFoodItems(foodDatabase.slice(0, 10));
+            }
+        }
+
+        // Search Logic
+        function performSearch() {
+            const input = document.getElementById('cityInput').value.toLowerCase();
+            const filtered = foodDatabase.filter(f => f.city.toLowerCase().includes(input) || f.dish.toLowerCase().includes(input));
+            
+            if(filtered.length > 0) {
+                displayFoodItems(filtered);
+                document.getElementById('mapSection').style.display = 'block';
+                document.getElementById('mapFrame').src = `https://www.google.com/maps?q=${input}+famous+food&output=embed`;
+            } else {
+                document.getElementById('foodContainer').innerHTML = "<h3 style='grid-column: 1/-1'>No results found. Try 'Hyderabad' or 'Mumbai'.</h3>";
+                document.getElementById('mapSection').style.display = 'none';
+            }
+        }
+
+        function displayFoodItems(data) {
+            const container = document.getElementById('foodContainer');
+            container.innerHTML = data.map(item => `
+                <div class="food-card">
+                    <img src="${item.img}" alt="${item.dish}">
+                    <div class="food-card-content">
+                        <span class="location-tag">${item.city}, ${item.state}</span>
+                        <h3>${item.dish}</h3>
+                        <p>${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Login Overlay Logic
+        function openLogin() { document.getElementById('loginOverlay').style.display = 'flex'; }
+        function closeLogin() { document.getElementById('loginOverlay').style.display = 'none'; }
+
+        // CORN BLAST ANIMATION
+        function runCornBlast() {
+            const name = document.getElementById('uName').value || "Foodie";
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('animationZone').style.display = 'block';
+            
+            const corn = document.getElementById('mainCorn');
+            const status = document.getElementById('animStatus');
+            
+            // Phase 1: Shake the corn
+            corn.classList.add('shake');
+            
+            setTimeout(() => {
+                // Phase 2: Explode
+                corn.style.display = 'none';
+                status.style.display = 'none';
+                
+                // Create 50 popcorn particles
+                for(let i=0; i<50; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'pop-particle';
+                    p.innerHTML = "🍿";
+                    p.style.setProperty('--x', (Math.random() * 800 - 400) + 'px');
+                    p.style.setProperty('--y', (Math.random() * 800 - 400) + 'px');
+                    document.getElementById('animationZone').appendChild(p);
+                }
+                
+                document.getElementById('successMsg').innerHTML = `Logged into Eatzy successfully, ${name}! 🎉`;
+                document.getElementById('successMsg').style.display = 'block';
+                
+                // Phase 3: Finish
+                setTimeout(() => {
+                    closeLogin();
+                    navigateTo('home');
+                    // Reset modal for next use
+                    document.getElementById('loginBox').style.display = 'block';
+                    document.getElementById('animationZone').style.display = 'none';
+                    document.getElementById('successMsg').style.display = 'none';
+                    corn.style.display = 'block';
+                    corn.classList.remove('shake');
+                    status.style.display = 'block';
+                    document.querySelectorAll('.pop-particle').forEach(el => el.remove());
+                }, 3000);
+
+            }, 2000);
+        }
+
+        // Initialize with Home
+        navigateTo('home');
+    </script>
+</body>
+</html>
